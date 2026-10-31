@@ -54,7 +54,11 @@ function toPublicUser(user) {
  * @throws {AppError} If the user cannot be updated.
  */
 async function issueTokenPair(res, user) {
-  const tokenSubject = { id: user._id.toString(), email: user.email };
+  const tokenSubject = {
+    id: user._id.toString(),
+    organization: user.organization,
+    role: "user"
+  };
   const accessToken = signAccessToken(tokenSubject);
   const refreshToken = signRefreshToken(tokenSubject);
   const updatedUser = await updateRefreshToken(tokenSubject.id, refreshToken);
@@ -82,11 +86,9 @@ export const register = asyncHandler(async function register(req, res) {
     ]);
   }
 
-  const user = await createUser({ name, email, password });
-  const { accessToken } = await issueTokenPair(res, user);
+  const user = await createUser({ name, email, password, organization: req.organization.id });
   return sendSuccess(res, 201, "Registration successful", {
     user: toPublicUser(user),
-    accessToken,
   });
 });
 
@@ -119,7 +121,7 @@ export const login = asyncHandler(async function login(req, res) {
  * @throws {AppError} If the refresh token is absent, invalid, or revoked.
  */
 export const refresh = asyncHandler(async function refresh(req, res) {
-  const token = req.cookies?.[refreshCookieName];
+  const token = req.cookies?.[ refreshCookieName ];
   if (!token) {
     throw new AppError(401, "Invalid refresh token");
   }
@@ -143,7 +145,7 @@ export const refresh = asyncHandler(async function refresh(req, res) {
  */
 export const logout = asyncHandler(async function logout(req, res) {
   res.clearCookie(refreshCookieName, clearCookieOptions);
-  const token = req.cookies?.[refreshCookieName];
+  const token = req.cookies?.[ refreshCookieName ];
   if (token) {
     const payload = verifyRefreshToken(token);
     const user = await findUserByIdWithRefreshToken(payload.id);
