@@ -6,17 +6,22 @@ import {
   refresh,
   register,
 } from "../controller/auth.controller.js";
+import { registerOrganization,loginOrganization } from "../controller/organization.controller.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
-import { loginValidator, registerValidator } from "../validators/auth.validator.js";
+import { loginValidator, registerValidator, organizationRegisterValidator } from "../validators/auth.validator.js";
 
 const router = Router();
 
-router.post("/register", registerValidator, validate, register);
+// router.post("/register", registerValidator, validate, register);
 router.post("/login", loginValidator, validate, login);
 router.post("/refresh", refresh);
 router.post("/logout", logout);
 router.get("/me", requireAuth, me);
+
+
+router.post("/organization/register", organizationRegisterValidator, validate, registerOrganization);
+router.post("/organization/login", loginValidator, validate, loginOrganization);
 
 /**
  * Authentication routes mounted beneath /api/v1/auth.

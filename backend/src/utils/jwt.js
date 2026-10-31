@@ -3,13 +3,13 @@ import { config } from "../config/env.js";
 
 /**
  * Creates a short-lived access token.
- * @param user - Token subject containing the user ID and email.
+ * @param data - Token subject
  * @returns Signed access token.
  * @throws {Error} If signing fails.
  */
-export function signAccessToken(user) {
+export function signAccessToken(data) {
   return jwt.sign(
-    { id: user.id, email: user.email },
+    data,
     config.accessTokenSecret,
     { expiresIn: "15m" },
   );
@@ -17,13 +17,13 @@ export function signAccessToken(user) {
 
 /**
  * Creates a seven-day refresh token.
- * @param user - Token subject containing the user ID and email.
+ * @param data - Token subject.
  * @returns Signed refresh token.
  * @throws {Error} If signing fails.
  */
-export function signRefreshToken(user) {
+export function signRefreshToken(data) {
   return jwt.sign(
-    { id: user.id, email: user.email },
+    data,
     config.refreshTokenSecret,
     { expiresIn: "7d" },
   );
