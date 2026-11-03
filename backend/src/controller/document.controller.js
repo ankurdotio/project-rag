@@ -4,6 +4,9 @@ import { asyncHandler } from "../utils/asyncHandler.js"
 import { AppError } from "../utils/AppError.js"
 import { extractTextFromPDF, splitTextIntoChunks } from "../utils/text.utils.js"
 import { getEmbeddings } from "../services/ai/embedding.js"
+import { uploadToS3 } from "../services/storage.service.js"
+import { createDocument } from "../DAO/document.dao.js"
+import { createChunks } from "../DAO/chunk.dao.js"
 
 
 
@@ -20,8 +23,8 @@ export const ingestDocument = asyncHandler(async (req, res) => {
      *  .........
      * ]
      */
-    
-    const chunks = await Promise.all(extractedTexts.map(text => splitTextIntoChunks(text, 750, 150)));
+
+    const chunks = await Promise.all(extractedTexts.map(text => splitTextIntoChunks(text, 1000, 200)));
 
     /**
      * chunks = [
@@ -49,4 +52,31 @@ export const ingestDocument = asyncHandler(async (req, res) => {
      * ]
      */
 
+    const s3Keys = await Promise.all(files.map(file => uploadToS3(file.buffer, file.mimetype)))
+
+    const documents = await Promise.all(files.map((file, index) => createDocument({
+        key: s3Keys[ index ],
+        fileName: file.originalname,
+        organization: req.organization.id
+    })))
+
+    const chunksArray = []
+
+    documents.map((document, index) => {
+        embeddings[ index ].map((embedding, chunkIndex) => {
+            chunksArray.push({
+                documentId: document._id,
+                content: chunks[ index ][ chunkIndex ],
+                embedding: embedding,
+                organization: req.organization.id
+            })
+        })
+    })
+
+    await createChunks(chunksArray)
+
+    res.status(201).json({
+        message: "Document ingested successfully",
+        documents: documents
+    })
 })

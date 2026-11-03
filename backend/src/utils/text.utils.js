@@ -1,5 +1,5 @@
 import { PDFParse } from 'pdf-parse';
-import { RecursiveCharacterTextSplitter } from "langchain"
+import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 
 
 
