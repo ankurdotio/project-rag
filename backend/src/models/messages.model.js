@@ -6,6 +6,11 @@ const messageSchema = new mongoose.Schema({
         ref: "Conversation",
         required: true,
     },
+    organization: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Organization",
+        required: true,
+    },
     role: {
         type: String,
         enum: [ "user", "assistant" ],
@@ -20,6 +25,6 @@ const messageSchema = new mongoose.Schema({
 })
 
 const Message = mongoose.model("Message", messageSchema);
-messageSchema.index({ conversation: 1 });
+messageSchema.index({ organization: 1, conversation: 1 });
 
 export default Message;
