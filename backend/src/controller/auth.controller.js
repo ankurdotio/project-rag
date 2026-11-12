@@ -43,6 +43,7 @@ function toPublicUser(user) {
     email: user.email,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
+    organization: user.organization,
   };
 }
 

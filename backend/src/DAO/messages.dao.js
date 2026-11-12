@@ -27,7 +27,7 @@ export async function createHumanMessage({ conversationId, organizationId, userI
         organization: organizationId,
         user: userId,
         content: content,
-        role: "human"
+        role: "user"
     });
     await message.save();
     return message;

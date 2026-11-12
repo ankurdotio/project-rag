@@ -6,7 +6,11 @@ import { getRagQuery } from "../services/ai/agents/ragquery.agent.js";
 import { getTitle } from "../services/ai/agents/title.agent.js";
 import { getConversationByIdAndOrganization, createConversation } from "../DAO/conversation.dao.js";
 import { getMessagesByConversationAndOrganization, createHumanMessage } from "../DAO/messages.dao.js";
+import { getRagResultForOrganization } from "../DAO/chunk.dao.js"
 import { HumanMessage, AIMessage } from "langchain";
+import { getVector } from "../services/ai/embedding.js"
+import { rerankResults } from "../services/ai/rerank.js"
+import { Document } from "@langchain/core/documents";
 
 
 
@@ -83,5 +87,24 @@ export const handleMessageController = asyncHandler(async (req, res) => {
     }).filter(msg => msg !== null);
 
     const ragQuery = await getRagQuery(history)
+    const vector = await getVector(message);
+
+    const hybridResult = await getRagResultForOrganization(user.organization, vector, ragQuery);
+
+    // console.log(hybridResult)
+
+    const rerankedResult = await rerankResults(hybridResult.map(doc => {
+        return new Document({
+            id: doc.documentId,
+            pageContent: doc.content,
+            metadata: {
+                organization: doc.organization,
+                documentId: doc.documentId,
+                score: doc.score
+            }
+        })
+    }), ragQuery, 4);
+
+    console.log(rerankedResult)
 
 })

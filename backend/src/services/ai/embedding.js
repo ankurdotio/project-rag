@@ -18,3 +18,14 @@ const embedding = new CohereEmbeddings({
 export async function getEmbeddings(texts) {
     return embedding.embedDocuments(texts);
 }
+
+
+/**
+ * @name getVector
+ * @description returns the embedding of a single string
+ * @param {string} - Input string
+ * @returns Promise<number[]>
+ */
+export async function getVector(text) {
+    return embedding.embedQuery(text);
+}

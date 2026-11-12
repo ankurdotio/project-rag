@@ -4,7 +4,7 @@ import { config } from "../../../config/env.js"
 import * as z from "zod"
 
 const model = new ChatGroq({
-    model: "qwen/qwen3.8-27b",
+    model: "openai/gpt-oss-120b",
     apiKey: config.GROQ_API_KEY
 })
 
