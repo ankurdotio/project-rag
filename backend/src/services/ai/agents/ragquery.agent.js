@@ -43,10 +43,10 @@ export async function getRagQuery(conversationHistory) {
         return conversationHistory[ 0 ] instanceof HumanMessage ? conversationHistory[ 0 ].text : "";
     }
 
-    const last7Messages = conversationHistory.reverse()
+    const last7Messages = conversationHistory
         .filter(msg => ((msg instanceof HumanMessage) ||
             (msg instanceof AIMessage) || (msg instanceof ToolMessage)))
-        .slice(0, 7).reverse()
+        .slice(-7)
 
 
     const response = await ragQueryAgent.invoke({
