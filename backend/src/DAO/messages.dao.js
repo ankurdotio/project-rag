@@ -8,9 +8,6 @@ import Messages from "../models/messages.model.js";
  */
 export async function getMessagesByConversationAndOrganization(conversationId, organizationId) {
     const messages = await Messages.find({ conversation: conversationId, organization: organizationId });
-
-
-    console.log(messages) 
     
     return messages;
 }

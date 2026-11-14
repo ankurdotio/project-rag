@@ -4,7 +4,7 @@ import { sendSuccess } from "../utils/apiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { getRagQuery } from "../services/ai/agents/ragquery.agent.js";
 import { getTitle } from "../services/ai/agents/title.agent.js";
-import { getConversationByIdAndOrganization, createConversation } from "../DAO/conversation.dao.js";
+import { getConversationByIdAndOrganization, createConversation, getAllConversationsByUser } from "../DAO/conversation.dao.js";
 import { getMessagesByConversationAndOrganization, createHumanMessage, createAIMessage } from "../DAO/messages.dao.js";
 import { getRagResultForOrganization } from "../DAO/chunk.dao.js"
 import { HumanMessage, AIMessage } from "langchain";
@@ -145,4 +145,32 @@ export const handleMessageController = asyncHandler(async (req, res) => {
         organizationId: user.organization,
         content: response.messages[ response.messages.length - 1 ].content
     })
+})
+
+
+
+export const getAllConversationsController = asyncHandler(async (req, res) => {
+
+    const user = req.user;
+
+    const conversations = await getAllConversationsByUser(user.id);
+
+    sendSuccess(res, 200, "Conversations retrieved successfully", { conversations });
+
+})
+
+
+export const getConversationMessagesController = asyncHandler(async (req, res) => {
+
+    const user = req.user;
+    const conversationId = req.params.id;
+
+    const messages = await getMessagesByConversationAndOrganization(conversationId, user.organization);
+
+    sendSuccess(res, 200, "Messages retrieved successfully", {
+        messages: messages.filter(msg =>
+            msg.role === "user" ||
+            msg.role === "assistant" && msg.content !== ""
+        )
+    });
 })
